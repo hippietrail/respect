@@ -7,7 +7,7 @@ pub fn syntax_matches_cpu(cpu: Cpu, syntax: Syntax) -> bool {
     match cpu {
         Cpu::I8080 => matches!(syntax, Syntax::Intel | Syntax::Zilog),
         Cpu::Z80 | Cpu::Ez80 => matches!(syntax, Syntax::Zilog | Syntax::Intel),
-        Cpu::Lr35902 => matches!(syntax, Syntax::Rgbds | Syntax::Zilog),
+        Cpu::Sm83 => matches!(syntax, Syntax::Rgbds | Syntax::Zilog),
     }
 }
 

@@ -38,7 +38,7 @@ pub fn draw_modal(f: &mut Frame, app: &App) {
             vec![
                 Line::from(" [1] Intel 8080"),
                 Line::from(" [2] Zilog Z80"),
-                Line::from(" [3] Sharp LR35902 (Game Boy)"),
+                Line::from(" [3] Sharp SM83 (Game Boy)"),
                 Line::from(" [4] Zilog eZ80"),
                 Line::from(" [Esc] Cancel"),
             ],

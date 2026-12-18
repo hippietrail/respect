@@ -4,8 +4,10 @@ pub mod dec_base;
 pub mod dec_cb;
 pub mod dec_ed;
 pub mod dec_idx;
+pub mod dec_sm83;
 pub mod dialect;
 pub mod fmt_intel;
+pub mod fmt_rgbds;
 pub mod fmt_zilog;
 pub mod format;
 pub mod ir;
@@ -46,7 +48,8 @@ pub fn decode_at(buf: &[u8], off: usize, map: &MemMap, cpu: Cpu, adl: bool) -> I
 
 pub fn format_inst(inst: &Inst, syntax: Syntax) -> String {
     match syntax {
-        Syntax::Zilog | Syntax::Rgbds => fmt_zilog::fmt_zilog(inst),
+        Syntax::Zilog => fmt_zilog::fmt_zilog(inst),
         Syntax::Intel => fmt_intel::fmt_intel(inst),
+        Syntax::Rgbds => fmt_rgbds::fmt_rgbds(inst),
     }
 }

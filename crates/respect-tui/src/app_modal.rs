@@ -21,7 +21,7 @@ impl App {
                     self.modal = Modal::None;
                 }
                 KeyCode::Char('3') => {
-                    self.cpu = Cpu::Lr35902;
+                    self.cpu = Cpu::Sm83;
                     self.modal = Modal::None;
                 }
                 KeyCode::Char('4') => {
