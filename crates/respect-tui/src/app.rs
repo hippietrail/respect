@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use respect_core::{
     arch::{Cpu, Syntax},
@@ -17,6 +19,7 @@ pub enum Modal {
     MapRegion { field: usize },
     GotoOffset,
     Browse,
+    ConfirmSna,
 }
 
 pub struct App {
@@ -31,6 +34,7 @@ pub struct App {
     pub modal: Modal,
     pub input_a: String,
     pub input_b: String,
+    pub last_dir: PathBuf,
     pub browser: Option<Browser>,
     pub status: String,
 }
@@ -49,23 +53,36 @@ impl App {
             modal: Modal::None,
             input_a: String::new(),
             input_b: String::new(),
+            last_dir: std::env::current_dir().unwrap_or_else(|_| ".".into()),
             browser: None,
             status: "Ready".into(),
         };
-        let img = load_bytes(&app.path, buf);
-        app.load_image(img);
+        if !buf.is_empty() {
+            app.try_load_bytes(&app.path.clone(), buf);
+        }
         app
     }
 
+    pub fn try_load_bytes(&mut self, name: &str, buf: Vec<u8>) {
+        match load_bytes(name, buf) {
+            Ok(img) => self.load_image(img),
+            Err(msg) => self.status = msg.to_string(),
+        }
+    }
+
     pub fn load_image(&mut self, img: LoadedImage) {
+        let prompt_sna = img.suggest_z80 && (self.cpu != Cpu::Z80 || self.syntax != Syntax::Zilog);
         self.path = img.label;
         self.buf = img.buf;
         self.map = img.map;
-        self.cpu = img.cpu;
-        self.syntax = img.syntax;
         self.cursor_off = img.start_off;
         self.top_off = img.start_off;
-        self.status = format!("Loaded {} ({} bytes)", self.path, self.buf.len());
+        self.status = img
+            .note
+            .unwrap_or_else(|| format!("Loaded {} ({} bytes)", self.path, self.buf.len()));
+        if prompt_sna {
+            self.modal = Modal::ConfirmSna;
+        }
     }
 
     pub fn visible_insts(&self, rows: usize) -> Vec<(Inst, String)> {
@@ -106,16 +123,13 @@ impl App {
                 self.input_a = format!("{:04X}", self.cursor_off);
                 self.modal = Modal::GotoOffset;
             }
-            KeyCode::Char('o') => {
-                let dir = std::env::current_dir().unwrap_or_else(|_| ".".into());
-                match Browser::open_dir(dir) {
-                    Ok(b) => {
-                        self.browser = Some(b);
-                        self.modal = Modal::Browse;
-                    }
-                    Err(e) => self.status = format!("Browse error: {e}"),
+            KeyCode::Char('o') => match Browser::open_dir(self.last_dir.clone()) {
+                Ok(b) => {
+                    self.browser = Some(b);
+                    self.modal = Modal::Browse;
                 }
-            }
+                Err(e) => self.status = format!("Browse error: {e}"),
+            },
             _ => {}
         }
         false

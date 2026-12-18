@@ -10,12 +10,15 @@
 - **No Decompilation / Full Jump Tracing (Yet):** Focus on clean, accurate disassembly, region mapping, and targeted annotations before adding full control-flow tracing.
 
 ## Built-in CPU Entry Points & Annotations
-- **Hardware Entry Points (Not-Quite-Vectors):** Built-in special labels for fixed CPU entry addresses—RESET (`0000h`), `RST 08h`..`RST 38h`, NMI (`0066h` on Z80/eZ80), and Game Boy VBlank/Stat/Timer/Serial/Joypad (`0040h`..`0060h`)—rendered distinctly from ordinary user labels.
-- **EOL Comments:** Automatic end-of-line comments for:
-  - Optional colorizing/flagging of instructions that are extensions beyond a baseline CPU (e.g., non-8080 instructions when viewing Z80, or non-Z80 instructions when viewing LR35902/eZ80) so the "new fancy bits" stand out immediately.
-  - Instructions illegal/undocumented on the active CPU that are legal on a sibling CPU in the family (8080 / Z80 / LR35902 / eZ80).
-  - Self-modifying code (writes targeting mapped `CODE` regions).
-  - Jumps or calls targeting mid-instruction offsets.
+- **Three-Tier Label System (`Hard` / `Soft` / `User`):**
+  - **`Hard` Labels (CPU Hardware Entry Points):** Fixed by the active CPU—`RESET` (`0000h`), `RST 08h`..`RST 38h`, `NMI` (`0066h` on Z80/eZ80), and Game Boy `VBLANK`/`STAT`/`TIMER`/`SERIAL`/`JOYPAD` (`0040h`..`0060h`)—rendered distinctly from ordinary labels.
+  - **`Soft` / `Auto` Labels (Format & Platform Symbols):** Automatically populated by container loaders (e.g., `ENTRY` at the stack-popped `PC` in 48K `.SNA` snapshots, plus official Sinclair ZX Spectrum memory regions like `DISPFILE` at `4000h` and `ATTR` at `5800h`, with screen/attribute regions auto-tagged as `DB`).
+  - **`User` Labels:** Manually created or renamed labels.
+- **System Comments (Read-Only, Toggleable, EOL or Line-Before):**
+  - Rendered in a dimmed/faded accent color distinct from user comments, toggleable on/off, and switchable between end-of-line (EOL) and a dedicated line immediately before the instruction.
+  - **Useless / Ignored Z80 Prefixes (Two Modes):** Toggle between **(1) Soft-Data Mode**, emitting ignored `DD`/`FD` prefix bytes (before non-`HL` instructions or overridden prefix chains) as 1-byte `DB` directives *without* breaking `CODE` flow, and **(2) Inline Prefix Mode**, keeping them attached to the following instruction's hex bytes column in a distinct highlight color without emitting a separate `DB` line.
+  - **Dialect Extension Flagging:** Optional colorizing/flagging of instructions beyond a baseline CPU (non-8080 instructions when viewing Z80, or non-Z80 instructions when viewing LR35902/eZ80) so the "new fancy bits" stand out immediately.
+  - **Sibling-CPU Opcodes & Anomalies:** Flag instructions illegal/undocumented on the active CPU that are legal on a sibling CPU, self-modifying code (writes targeting mapped `CODE` regions), and jumps/calls targeting mid-instruction offsets.
 
 ## File Loading, Containers & Prompts
 - **Extensible Loaders:** Built to grow into multiple container and executable formats (ZX Spectrum `.SNA`, TRS-80 Model I/III `/CMD`, etc.).
@@ -30,7 +33,7 @@
 - **Naming Style:** Short C-style / Tsoding-style variable names (`op`, `pc`, `off`, `len`, `cur`, `idx`, `ctx`, `reg`, `cc`, `buf`) when meaning is clear at a glance; longer explanatory names when domain intent isn't immediately obvious.
 - **Imports (`use` style):** Group imports hierarchically by crate/module with braces (e.g., `use crate::{app::App, browser::Browser};`).
 - **Compiler Warnings:** Tolerate minor warnings while scaffolding until there's more than a page of them to clean up.
-- **Patching Workflow:** Always provide readable unified diffs (`patch -p1`) for manual review/application; only use `cat << 'EOF'` full-file overwrites if manual patching gets tangled.
+- **Editing Workflow:** Guide manual edits first; if falling back to a patch command, ask to see the current file first since cargo fmt or prior edits may have shifted lines.
 
 ## TUI & Visual Design
 - **Interface Style:** Full-screen `ratatui` + `crossterm` TUI driven by a top button/toolbar bar, menus, and single-key hotkeys—no command box.

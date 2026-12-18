@@ -88,6 +88,16 @@ pub fn draw_modal(f: &mut Frame, app: &App) {
             36,
             5,
         ),
+        Modal::ConfirmSna => (
+            " 48K .SNA Detected ".into(),
+            vec![
+                Line::from(" Switch CPU to Z80 and Syntax to Zilog?"),
+                Line::from(" [Y / Enter] Apply Z80 + Zilog"),
+                Line::from(" [N / Esc]   Keep current CPU & Syntax"),
+            ],
+            44,
+            5,
+        ),
         Modal::Browse => {
             let Some(b) = &app.browser else {
                 return;

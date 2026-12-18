@@ -52,17 +52,25 @@ fn main() -> io::Result<()> {
             let meta = std::fs::metadata(&pb)?;
             if meta.is_dir() {
                 let mut a = App::new("<no file>".into(), Vec::new());
+                a.last_dir = pb.clone();
                 a.browser = Some(Browser::open_dir(pb)?);
                 a.modal = app::Modal::Browse;
                 a
             } else if p.to_ascii_lowercase().ends_with(".zip") {
                 let mut a = App::new("<no file>".into(), Vec::new());
+                if let Some(parent) = pb.parent().filter(|d| !d.as_os_str().is_empty()) {
+                    a.last_dir = parent.to_path_buf();
+                }
                 a.browser = Some(Browser::open_zip(pb)?);
                 a.modal = app::Modal::Browse;
                 a
             } else {
                 let data = std::fs::read(&pb)?;
-                App::new(p, data)
+                let mut a = App::new(p, data);
+                if let Some(parent) = pb.parent().filter(|d| !d.as_os_str().is_empty()) {
+                    a.last_dir = parent.to_path_buf();
+                }
+                a
             }
         }
         None => App::new(

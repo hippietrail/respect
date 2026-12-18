@@ -1,7 +1,6 @@
 use crossterm::event::{KeyCode, KeyEvent};
 use respect_core::{
     arch::{Cpu, Syntax},
-    format::load_bytes,
     map::RegionKind,
 };
 
@@ -112,6 +111,15 @@ impl App {
                 }
                 _ => {}
             },
+            Modal::ConfirmSna => match key.code {
+                KeyCode::Enter | KeyCode::Char('y' | 'Y') => {
+                    self.cpu = Cpu::Z80;
+                    self.syntax = Syntax::Zilog;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Esc | KeyCode::Char('n' | 'N') => self.modal = Modal::None,
+                _ => {}
+            },
             Modal::Browse => {
                 let Some(b) = self.browser.as_mut() else {
                     self.modal = Modal::None;
@@ -129,8 +137,9 @@ impl App {
                     }
                     KeyCode::Enter => match b.activate() {
                         Ok(Some((name, data))) => {
-                            self.load_image(load_bytes(&name, data));
+                            self.last_dir = b.current_dir();
                             self.modal = Modal::None;
+                            self.try_load_bytes(&name, data);
                         }
                         Ok(None) => {}
                         Err(e) => {
@@ -138,6 +147,9 @@ impl App {
                             self.modal = Modal::None;
                         }
                     },
+                    KeyCode::Char(ch) if ch.is_ascii_alphanumeric() => {
+                        b.jump_to_char(ch);
+                    }
                     _ => {}
                 }
             }

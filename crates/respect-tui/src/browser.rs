@@ -157,4 +157,35 @@ impl Browser {
         }
         Ok(None)
     }
+
+    pub fn current_dir(&self) -> PathBuf {
+        match &self.loc {
+            BrowseLoc::Dir(d) => d.clone(),
+            BrowseLoc::Zip(z) => z.parent().unwrap_or_else(|| Path::new(".")).to_path_buf(),
+        }
+    }
+
+    pub fn jump_to_char(&mut self, ch: char) {
+        let n = self.entries.len();
+        if n == 0 {
+            return;
+        }
+        let needle = ch.to_ascii_lowercase();
+        for step in 1..=n {
+            let idx = (self.sel + step) % n;
+            let ent = &self.entries[idx];
+            if ent.kind == EntryKind::Parent {
+                continue;
+            }
+            if ent
+                .name
+                .chars()
+                .next()
+                .is_some_and(|c| c.to_ascii_lowercase() == needle)
+            {
+                self.sel = idx;
+                return;
+            }
+        }
+    }
 }
