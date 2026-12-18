@@ -1,0 +1,146 @@
+use crossterm::event::{KeyCode, KeyEvent};
+use respect_core::{
+    arch::{Cpu, Syntax},
+    format::load_bytes,
+    map::RegionKind,
+};
+
+use crate::app::{App, Modal};
+
+impl App {
+    pub(crate) fn handle_modal_key(&mut self, key: KeyEvent) {
+        match self.modal {
+            Modal::None => {}
+            Modal::PickCpu => match key.code {
+                KeyCode::Esc => self.modal = Modal::None,
+                KeyCode::Char('1') => {
+                    self.cpu = Cpu::I8080;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Char('2') => {
+                    self.cpu = Cpu::Z80;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Char('3') => {
+                    self.cpu = Cpu::Lr35902;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Char('4') => {
+                    self.cpu = Cpu::Ez80;
+                    self.modal = Modal::None;
+                }
+                _ => {}
+            },
+            Modal::PickSyntax => match key.code {
+                KeyCode::Esc => self.modal = Modal::None,
+                KeyCode::Char('1') => {
+                    self.syntax = Syntax::Zilog;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Char('2') => {
+                    self.syntax = Syntax::Intel;
+                    self.modal = Modal::None;
+                }
+                KeyCode::Char('3') => {
+                    self.syntax = Syntax::Rgbds;
+                    self.modal = Modal::None;
+                }
+                _ => {}
+            },
+            Modal::MapRegion { field } => match key.code {
+                KeyCode::Esc => self.modal = Modal::None,
+                KeyCode::Tab | KeyCode::Up | KeyCode::Down => {
+                    self.modal = Modal::MapRegion { field: 1 - field };
+                }
+                KeyCode::Enter => {
+                    if let (Ok(pc), Ok(end)) = (
+                        u32::from_str_radix(self.input_a.trim(), 16),
+                        usize::from_str_radix(self.input_b.trim(), 16),
+                    ) {
+                        let end_clamped = end.min(self.buf.len());
+                        let kind = self
+                            .map
+                            .find(self.cursor_off)
+                            .map(|r| r.kind)
+                            .unwrap_or(RegionKind::Code);
+                        self.map.set_region(self.cursor_off, end_clamped, pc, kind);
+                        self.status = format!(
+                            "Mapped {:04X}..{:04X} @ {:04X}h",
+                            self.cursor_off, end_clamped, pc
+                        );
+                    }
+                    self.modal = Modal::None;
+                }
+                KeyCode::Backspace => {
+                    let target = if field == 0 {
+                        &mut self.input_a
+                    } else {
+                        &mut self.input_b
+                    };
+                    target.pop();
+                }
+                KeyCode::Char(ch) if ch.is_ascii_hexdigit() => {
+                    let target = if field == 0 {
+                        &mut self.input_a
+                    } else {
+                        &mut self.input_b
+                    };
+                    if target.len() < 6 {
+                        target.push(ch.to_ascii_uppercase());
+                    }
+                }
+                _ => {}
+            },
+            Modal::GotoOffset => match key.code {
+                KeyCode::Esc => self.modal = Modal::None,
+                KeyCode::Enter => {
+                    if let Ok(off) = usize::from_str_radix(self.input_a.trim(), 16) {
+                        if off < self.buf.len() {
+                            self.cursor_off = off;
+                            self.top_off = off;
+                        }
+                    }
+                    self.modal = Modal::None;
+                }
+                KeyCode::Backspace => {
+                    self.input_a.pop();
+                }
+                KeyCode::Char(ch) if ch.is_ascii_hexdigit() => {
+                    if self.input_a.len() < 6 {
+                        self.input_a.push(ch.to_ascii_uppercase());
+                    }
+                }
+                _ => {}
+            },
+            Modal::Browse => {
+                let Some(b) = self.browser.as_mut() else {
+                    self.modal = Modal::None;
+                    return;
+                };
+                match key.code {
+                    KeyCode::Esc => self.modal = Modal::None,
+                    KeyCode::Down | KeyCode::Char('j') => {
+                        if b.sel + 1 < b.entries.len() {
+                            b.sel += 1;
+                        }
+                    }
+                    KeyCode::Up | KeyCode::Char('k') => {
+                        b.sel = b.sel.saturating_sub(1);
+                    }
+                    KeyCode::Enter => match b.activate() {
+                        Ok(Some((name, data))) => {
+                            self.load_image(load_bytes(&name, data));
+                            self.modal = Modal::None;
+                        }
+                        Ok(None) => {}
+                        Err(e) => {
+                            self.status = format!("Open error: {e}");
+                            self.modal = Modal::None;
+                        }
+                    },
+                    _ => {}
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,12 @@
+/target
+*.rom
+*.sna
+*.sna.zip
+*.cmd
+*.tap
+*.tzx
+*.gb
+*.gbc
+.DS_Store
+*.orig
+*.rej
