@@ -4,6 +4,7 @@ pub mod dec_base;
 pub mod dec_cb;
 pub mod dec_ed;
 pub mod dec_idx;
+pub mod dialect;
 pub mod fmt_intel;
 pub mod fmt_zilog;
 pub mod format;

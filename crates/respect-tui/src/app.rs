@@ -3,13 +3,38 @@ use std::path::PathBuf;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use respect_core::{
     arch::{Cpu, Syntax},
+    dialect::{in_8080, in_z80},
     format::{LoadedImage, load_bytes},
     ir::Inst,
     map::{MemMap, RegionKind},
     {decode_at, format_inst},
 };
 
-use crate::browser::Browser;
+use crate::{browser::Browser, theme::ThemeKind};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DialectFlag {
+    Off,
+    Non8080,
+    NonZ80,
+}
+
+impl DialectFlag {
+    pub fn label(self) -> &'static str {
+        match self {
+            DialectFlag::Off => "Ext:Off",
+            DialectFlag::Non8080 => "Ext:!8080",
+            DialectFlag::NonZ80 => "Ext:!Z80",
+        }
+    }
+    pub fn next(self) -> Self {
+        match self {
+            DialectFlag::Off => DialectFlag::Non8080,
+            DialectFlag::Non8080 => DialectFlag::NonZ80,
+            DialectFlag::NonZ80 => DialectFlag::Off,
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Modal {
@@ -29,6 +54,8 @@ pub struct App {
     pub cpu: Cpu,
     pub syntax: Syntax,
     pub adl: bool,
+    pub theme: ThemeKind,
+    pub dialect_flag: DialectFlag,
     pub cursor_off: usize,
     pub top_off: usize,
     pub modal: Modal,
@@ -48,12 +75,15 @@ impl App {
             cpu: Cpu::Z80,
             syntax: Syntax::Zilog,
             adl: false,
+            theme: ThemeKind::Speccy,
+            dialect_flag: DialectFlag::Off,
             cursor_off: 0,
             top_off: 0,
             modal: Modal::None,
             input_a: String::new(),
             input_b: String::new(),
             last_dir: std::env::current_dir().unwrap_or_else(|_| ".".into()),
+
             browser: None,
             status: "Ready".into(),
         };
@@ -82,6 +112,14 @@ impl App {
             .unwrap_or_else(|| format!("Loaded {} ({} bytes)", self.path, self.buf.len()));
         if prompt_sna {
             self.modal = Modal::ConfirmSna;
+        }
+    }
+
+    pub fn is_ext(&self, inst: &Inst) -> bool {
+        match self.dialect_flag {
+            DialectFlag::Off => false,
+            DialectFlag::Non8080 => !in_8080(inst),
+            DialectFlag::NonZ80 => !in_z80(inst),
         }
     }
 
@@ -117,6 +155,8 @@ impl App {
             KeyCode::Char('s') => self.syntax = self.syntax.next(),
             KeyCode::Char('S') => self.modal = Modal::PickSyntax,
             KeyCode::Char('a') if self.cpu == Cpu::Ez80 => self.adl = !self.adl,
+            KeyCode::Char('t') => self.theme = self.theme.next(),
+            KeyCode::Char('e') => self.dialect_flag = self.dialect_flag.next(),
             KeyCode::Char('d') => self.cycle_kind_at_cursor(),
             KeyCode::Char('m') => self.open_map_modal(),
             KeyCode::Char('g') => {

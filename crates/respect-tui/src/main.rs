@@ -1,6 +1,7 @@
 mod app;
 mod app_modal;
 mod browser;
+mod theme;
 mod ui_main;
 mod ui_modal;
 
