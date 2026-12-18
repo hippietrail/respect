@@ -2,18 +2,18 @@
 pub enum Cpu {
     I8080,
     Z80,
-    Lr35902,
+    Sm83,
     Ez80,
 }
 
 impl Cpu {
-    pub const ALL: [Cpu; 4] = [Cpu::I8080, Cpu::Z80, Cpu::Lr35902, Cpu::Ez80];
+    pub const ALL: [Cpu; 4] = [Cpu::I8080, Cpu::Z80, Cpu::Sm83, Cpu::Ez80];
 
     pub fn name(self) -> &'static str {
         match self {
             Cpu::I8080 => "8080",
             Cpu::Z80 => "Z80",
-            Cpu::Lr35902 => "LR35902",
+            Cpu::Sm83 => "SM83",
             Cpu::Ez80 => "eZ80",
         }
     }
@@ -21,8 +21,8 @@ impl Cpu {
     pub fn next(self) -> Self {
         match self {
             Cpu::I8080 => Cpu::Z80,
-            Cpu::Z80 => Cpu::Lr35902,
-            Cpu::Lr35902 => Cpu::Ez80,
+            Cpu::Z80 => Cpu::Sm83,
+            Cpu::Sm83 => Cpu::Ez80,
             Cpu::Ez80 => Cpu::I8080,
         }
     }
