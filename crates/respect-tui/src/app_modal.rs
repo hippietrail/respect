@@ -90,14 +90,38 @@ impl App {
                 }
                 _ => {}
             },
-            Modal::GotoOffset => match key.code {
+            Modal::Goto { by_addr } => match key.code {
                 KeyCode::Esc => self.modal = Modal::None,
+                KeyCode::Tab | KeyCode::Up | KeyCode::Down => {
+                    let next_mode = !by_addr;
+                    self.input_a = if next_mode {
+                        let pc = self
+                            .map
+                            .find(self.cursor_off)
+                            .map(|r| r.pc_at(self.cursor_off))
+                            .unwrap_or(0);
+                        format!("{pc:04X}")
+                    } else {
+                        format!("{:04X}", self.cursor_off)
+                    };
+                    self.modal = Modal::Goto { by_addr: next_mode };
+                }
                 KeyCode::Enter => {
-                    if let Ok(off) = usize::from_str_radix(self.input_a.trim(), 16) {
-                        if off < self.buf.len() {
+                    let target_off = if by_addr {
+                        u32::from_str_radix(self.input_a.trim(), 16)
+                            .ok()
+                            .and_then(|pc| self.map.offset_of_pc(pc))
+                    } else {
+                        usize::from_str_radix(self.input_a.trim(), 16)
+                            .ok()
+                            .filter(|&off| off < self.buf.len())
+                    };
+                    match target_off {
+                        Some(off) => {
                             self.cursor_off = off;
                             self.top_off = off;
                         }
+                        None => self.status = "Address / offset not mapped".into(),
                     }
                     self.modal = Modal::None;
                 }

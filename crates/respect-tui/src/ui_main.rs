@@ -67,7 +67,7 @@ pub fn draw(f: &mut Frame, app: &App) {
     bar.extend(btn("t", app.theme.name(), true, false, pal));
     bar.extend(btn("e", app.dialect_flag.label(), ext_active, false, pal));
     bar.extend(btn("o", "Open", false, false, pal));
-    bar.extend(btn("d", "Code/DB/DW", false, false, pal));
+    bar.extend(btn("x", "Code/DB/DW", false, false, pal));
     bar.extend(btn("m", "Map Addr", false, false, pal));
     bar.extend(btn("g", "Goto", false, false, pal));
     bar.extend(btn("q", "Quit", false, false, pal));

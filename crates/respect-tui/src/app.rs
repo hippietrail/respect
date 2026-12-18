@@ -42,7 +42,7 @@ pub enum Modal {
     PickCpu,
     PickSyntax,
     MapRegion { field: usize },
-    GotoOffset,
+    Goto { by_addr: bool },
     Browse,
     ConfirmSna,
 }
@@ -157,11 +157,16 @@ impl App {
             KeyCode::Char('a') if self.cpu == Cpu::Ez80 => self.adl = !self.adl,
             KeyCode::Char('t') => self.theme = self.theme.next(),
             KeyCode::Char('e') => self.dialect_flag = self.dialect_flag.next(),
-            KeyCode::Char('d') => self.cycle_kind_at_cursor(),
+            KeyCode::Char('x') => self.cycle_kind_at_cursor(),
             KeyCode::Char('m') => self.open_map_modal(),
             KeyCode::Char('g') => {
-                self.input_a = format!("{:04X}", self.cursor_off);
-                self.modal = Modal::GotoOffset;
+                let pc = self
+                    .map
+                    .find(self.cursor_off)
+                    .map(|r| r.pc_at(self.cursor_off))
+                    .unwrap_or(self.cursor_off as u32);
+                self.input_a = format!("{pc:04X}");
+                self.modal = Modal::Goto { by_addr: true };
             }
             KeyCode::Char('o') => match Browser::open_dir(self.last_dir.clone()) {
                 Ok(b) => {
@@ -170,6 +175,21 @@ impl App {
                 }
                 Err(e) => self.status = format!("Browse error: {e}"),
             },
+            KeyCode::Char(' ') | KeyCode::Char('f') | KeyCode::PageDown => {
+                self.move_down(page_rows.saturating_sub(1), page_rows)
+            }
+            KeyCode::Char('b') | KeyCode::PageUp => self.move_up(page_rows.saturating_sub(1)),
+            KeyCode::Char('u') => self.move_up((page_rows / 2).max(1)),
+            KeyCode::Char('d') => self.move_down((page_rows / 2).max(1), page_rows),
+            KeyCode::Home | KeyCode::Char('<') => {
+                self.cursor_off = 0;
+                self.top_off = 0;
+            }
+            KeyCode::End | KeyCode::Char('>') if !self.buf.is_empty() => {
+                self.cursor_off = self.buf.len() - 1;
+                self.top_off = self.cursor_off;
+                self.move_up(page_rows.saturating_sub(2));
+            }
             _ => {}
         }
         false

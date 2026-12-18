@@ -79,15 +79,22 @@ pub fn draw_modal(f: &mut Frame, app: &App) {
                 7,
             )
         }
-        Modal::GotoOffset => (
-            " Goto File Offset ".into(),
-            vec![
-                Line::from(format!(" File Offset (hex): {}_", app.input_a)),
-                Line::from(" [Enter] Jump  [Esc] Cancel"),
-            ],
-            36,
-            5,
-        ),
+        Modal::Goto { by_addr } => {
+            let kind_lbl = if by_addr {
+                "Memory Addr (hex)"
+            } else {
+                "File Offset (hex)"
+            };
+            (
+                " Goto Address / Offset ".into(),
+                vec![
+                    Line::from(format!(" {kind_lbl}: {}_", app.input_a)),
+                    Line::from(" [Tab] Addr/Offset  [Enter] Jump  [Esc] Cancel"),
+                ],
+                50,
+                5,
+            )
+        }
         Modal::ConfirmSna => (
             " 48K .SNA Detected ".into(),
             vec![

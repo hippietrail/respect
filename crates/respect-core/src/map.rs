@@ -73,6 +73,17 @@ impl MemMap {
         self.regions.iter().find(|r| r.contains(off))
     }
 
+    pub fn offset_of_pc(&self, pc: u32) -> Option<usize> {
+        for r in &self.regions {
+            let len = (r.end - r.start) as u32;
+            let delta = pc.wrapping_sub(r.base_pc);
+            if delta < len {
+                return Some(r.start + delta as usize);
+            }
+        }
+        None
+    }
+
     /// Splits or updates the region containing `off` from `off..end` with a new `base_pc` and `kind`.
     pub fn set_region(&mut self, off: usize, end: usize, base_pc: u32, kind: RegionKind) {
         if off >= end {
