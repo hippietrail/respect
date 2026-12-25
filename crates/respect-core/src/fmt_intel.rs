@@ -206,7 +206,7 @@ pub fn fmt_intel(inst: &Inst) -> String {
             format!("OUT     {n:02X}H")
         }
 
-        // Fallback to Zilog syntax for Z80/eZ80/LR35902 extensions
+        // Fallback to Zilog syntax for Z80/eZ80/SM83 extensions
         _ => fmt_zilog(inst),
     }
 }

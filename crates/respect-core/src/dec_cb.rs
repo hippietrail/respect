@@ -45,7 +45,7 @@ pub fn decode_cb(cur: &mut Cursor, off: usize, pc: u32, ctx: DecodeCtx, disp: Op
 
     let mut inst = match x {
         0 => {
-            let bop = if y == 6 && ctx.cpu == Cpu::Lr35902 {
+            let bop = if y == 6 && ctx.cpu == Cpu::Sm83 {
                 BitOp::Swap
             } else {
                 BIT_OPS[y as usize]
