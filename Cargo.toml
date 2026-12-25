@@ -8,6 +8,6 @@ members = [
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
-description = "Dynamic TUI disassembler for Intel 8080, Zilog Z80, Sharp LR35902, and eZ80"
+description = "Dynamic TUI disassembler for Intel 8080, Zilog Z80, Sharp SM83, and eZ80"
 license = "MIT"
 repository = "https://github.com/hippietrail/respect"

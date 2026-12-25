@@ -52,7 +52,7 @@ pub enum BitOp {
     Sra,
     Sll,
     Srl,
-    Swap, // LR35902 0xCB 0x30..0x37
+    Swap, // SM83 0xCB 0x30..0x37
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,13 +155,13 @@ pub enum Operand {
     MemInd(Reg16),
     MemIdx(IndexReg, i8),
     MemAddr(u32),
-    MemHighImm(u8), // LR35902 LDH (n), A
-    MemHighC,       // LR35902 LDH (C), A
+    MemHighImm(u8), // SM83 LDH (n), A
+    MemHighC,       // SM83 LDH (C), A
     IoImm(u8),
     IoC,
-    HlInc,      // LR35902 (HL+)
-    HlDec,      // LR35902 (HL-)
-    SpDisp(i8), // LR35902 LD HL, SP+e
+    HlInc,      // SM83 (HL+)
+    HlDec,      // SM83 (HL-)
+    SpDisp(i8), // SM83 LD HL, SP+e
 }
 
 #[derive(Debug, Clone)]

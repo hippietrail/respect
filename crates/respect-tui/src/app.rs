@@ -205,10 +205,10 @@ impl App {
             }
         }
         let vis = self.visible_insts(page_rows);
-        if let Some((last, _)) = vis.last() {
-            if self.cursor_off > last.off {
-                self.top_off = self.cursor_off;
-            }
+        if let Some((last, _)) = vis.last()
+            && self.cursor_off > last.off
+        {
+            self.top_off = self.cursor_off;
         }
     }
 

@@ -4,7 +4,7 @@
 
 ## Architecture & Scope
 - **Backend / Frontend Split:** Strict separation between `respect-core` (pure Rust, zero UI dependencies) and frontends (`respect-tui` first, leaving room for future GUI frontends).
-- **Target CPUs:** Start with **Intel 8080** and **Zilog Z80** together, keeping **Sharp LR35902 (Game Boy)** and **Zilog eZ80** (including 16-bit Z80 mode vs. 24-bit ADL mode and `.SIS`/`.LIS`/`.SIL`/`.LIL` suffixes) in mind from day one so we never paint ourselves into a corner.
+- **Target CPUs:** Start with **Intel 8080** and **Zilog Z80** together, keeping **Sharp SM83 (Game Boy)** and **Zilog eZ80** (including 16-bit Z80 mode vs. 24-bit ADL mode and `.SIS`/`.LIS`/`.SIL`/`.LIL` suffixes) in mind from day one so we never paint ourselves into a corner.
 - **Dynamic Switching:** Switch CPUs, syntaxes (Zilog, Intel 8080, RGBDS), and memory mappings live at runtime.
 - **Memory Regions:** Support mapping arbitrary file-offset ranges to virtual address ranges, tagging slices as `CODE`, `DB` (data bytes), or `DW` (data words), and re-syncing disassembly downward from region boundaries.
 - **No Decompilation / Full Jump Tracing (Yet):** Focus on clean, accurate disassembly, region mapping, and targeted annotations before adding full control-flow tracing.
@@ -17,7 +17,7 @@
 - **System Comments (Read-Only, Toggleable, EOL or Line-Before):**
   - Rendered in a dimmed/faded accent color distinct from user comments, toggleable on/off, and switchable between end-of-line (EOL) and a dedicated line immediately before the instruction.
   - **Useless / Ignored Z80 Prefixes (Two Modes):** Toggle between **(1) Soft-Data Mode**, emitting ignored `DD`/`FD` prefix bytes (before non-`HL` instructions or overridden prefix chains) as 1-byte `DB` directives *without* breaking `CODE` flow, and **(2) Inline Prefix Mode**, keeping them attached to the following instruction's hex bytes column in a distinct highlight color without emitting a separate `DB` line.
-  - **Dialect Extension Flagging:** Optional colorizing/flagging of instructions beyond a baseline CPU (non-8080 instructions when viewing Z80, or non-Z80 instructions when viewing LR35902/eZ80) so the "new fancy bits" stand out immediately.
+  - **Dialect Extension Flagging:** Optional colorizing/flagging of instructions beyond a baseline CPU (non-8080 instructions when viewing Z80, or non-Z80 instructions when viewing SM83/eZ80) so the "new fancy bits" stand out immediately.
   - **Sibling-CPU Opcodes & Anomalies:** Flag instructions illegal/undocumented on the active CPU that are legal on a sibling CPU, self-modifying code (writes targeting mapped `CODE` regions), and jumps/calls targeting mid-instruction offsets.
 
 ## File Loading, Containers & Prompts
@@ -38,7 +38,7 @@
 ## TUI & Visual Design
 - **Interface Style:** Full-screen `ratatui` + `crossterm` TUI driven by a top button/toolbar bar, menus, and single-key hotkeys—no command box.
 - **Toggleable Columns:** Allow toggling visibility of the memory address, file offset, and raw instruction bytes columns.
-- **CPU/Syntax Mismatch Warning:** Highlight/tint the syntax indicator when the selected syntax doesn't match the active CPU (e.g., Intel syntax on LR35902 or RGBDS on 8080).
+- **CPU/Syntax Mismatch Warning:** Highlight/tint the syntax indicator when the selected syntax doesn't match the active CPU (e.g., Intel syntax on SM83 or RGBDS on 8080).
 - **Switchable 24-bit RGB Themes:** Support switching between a **ZX Spectrum** inspired palette (cyan, yellow, green, magenta, bright white on black), a **Greenscreen / Phosphor CRT** palette, and a **Classic Terminal** palette, using dimming/brightening/fading for visual hierarchy.
 - **Multi-Buffer Tabs & Side-by-Side Comparison:** Support multiple switchable file buffers (e.g., genuine ROM vs. Eastern Bloc clone ROM, or original vs. patched binary) and a toggleable side-by-side split pane comparing either different CPUs/syntaxes on the same file or two different buffers, including a **Next Byte Difference** action (guarded against different file sizes or >50% divergence).
 - **Navigation & Dual Goto (`less`-style):** Support `less`-style scrolling/paging (`j`/`k`/arrows for line step, `Space`/`f`/`PageDown` and `b`/`PageUp` for full page, `d`/`u` for half-page—moving `Code/DB/DW` toggle to `D` or `x`—plus `Home`/`<` and `End`/`>` for start/end of buffer) and a dual-target **Goto** modal (`[g]`) switching between **Memory Address** (`PC`) and **File Offset** via `[Tab]`.
