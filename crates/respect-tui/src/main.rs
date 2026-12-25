@@ -30,12 +30,11 @@ fn run(app: &mut App) -> io::Result<()> {
     let res = loop {
         term.draw(|f| ui_main::draw(f, app))?;
         let page_rows = term.size()?.height.saturating_sub(7) as usize;
-        if event::poll(Duration::from_millis(100))? {
-            if let Event::Key(key) = event::read()? {
-                if app.handle_key(key, page_rows.max(1)) {
-                    break Ok(());
-                }
-            }
+        if event::poll(Duration::from_millis(100))?
+            && let Event::Key(key) = event::read()?
+            && app.handle_key(key, page_rows.max(1))
+        {
+            break Ok(());
         }
     };
 

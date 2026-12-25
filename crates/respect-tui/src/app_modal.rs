@@ -128,10 +128,8 @@ impl App {
                 KeyCode::Backspace => {
                     self.input_a.pop();
                 }
-                KeyCode::Char(ch) if ch.is_ascii_hexdigit() => {
-                    if self.input_a.len() < 6 {
-                        self.input_a.push(ch.to_ascii_uppercase());
-                    }
+                KeyCode::Char(ch) if ch.is_ascii_hexdigit() && self.input_a.len() < 6 => {
+                    self.input_a.push(ch.to_ascii_uppercase());
                 }
                 _ => {}
             },

@@ -148,8 +148,6 @@ impl App {
             KeyCode::Char('q') | KeyCode::Esc => return true,
             KeyCode::Down | KeyCode::Char('j') => self.move_down(1, page_rows),
             KeyCode::Up | KeyCode::Char('k') => self.move_up(1),
-            KeyCode::PageDown => self.move_down(page_rows.saturating_sub(2), page_rows),
-            KeyCode::PageUp => self.move_up(page_rows.saturating_sub(2)),
             KeyCode::Char('c') => self.cpu = self.cpu.next(),
             KeyCode::Char('C') => self.modal = Modal::PickCpu,
             KeyCode::Char('s') => self.syntax = self.syntax.next(),
@@ -207,10 +205,10 @@ impl App {
             }
         }
         let vis = self.visible_insts(page_rows);
-        if let Some((last, _)) = vis.last() {
-            if self.cursor_off > last.off {
-                self.top_off = self.cursor_off;
-            }
+        if let Some((last, _)) = vis.last()
+            && self.cursor_off > last.off
+        {
+            self.top_off = self.cursor_off;
         }
     }
 
